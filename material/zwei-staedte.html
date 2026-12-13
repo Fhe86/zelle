@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stadtdetektive: zwei Städte</title><meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+:root{--ink:#1d2b24;--muted:#56645c;--bg:#F4F8F1;--paper:#fff;--gruen:#3FA34D;--gruen-d:#1E6B3E;--gruen-h:#E3F4DF;
+--gelb:#E9A91A;--gelb-h:#FCEFD0;--koralle:#E8553D;--rosa:#FBE0DA;--blau-h:#DDEFF8}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Verdana,Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;line-height:1.1}
+button{font:inherit;color:inherit}
+.leiste{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.leiste a,.leiste button{font-weight:bold;font-size:15px;color:#fff;background:transparent;border:2px solid #fff;border-radius:12px;padding:8px 14px;min-height:46px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.leiste .druck{background:var(--gruen);border-color:var(--gruen)}
+.leiste span{color:#cfd8d2;font-size:14px}
+.on-btn{background:#7719aa!important;border-color:#7719aa!important}
+.on-btn svg{width:22px;height:22px;flex:none}
+.on-dlg{border:2px solid var(--ink);border-radius:20px;padding:0;max-width:min(520px,94vw);width:100%;background:#fff;color:var(--ink);font-family:Verdana,Arial,sans-serif}
+.on-dlg::backdrop{background:rgba(29,43,36,.55)}
+.on-kopf{background:#7719aa;color:#fff;padding:14px 18px;font-family:"Arial Black",Arial,sans-serif;font-size:20px;display:flex;gap:10px;align-items:center}
+.on-kopf svg{width:30px;height:30px}
+.on-in{padding:14px 18px 18px;font-size:16px;line-height:1.5}
+.on-in ol{margin:6px 0 12px;padding-left:22px}.on-in li{margin:4px 0}
+.on-wichtig{background:#f3e8fb;border:2px solid #7719aa;border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.on-wichtig b{color:#5a0f86}
+.on-reihe{display:flex;gap:10px;flex-wrap:wrap}
+.on-reihe button{font-weight:bold;font-size:16px;cursor:pointer;border:2px solid var(--ink);border-radius:12px;padding:10px 16px;min-height:50px;background:#fff}
+.on-reihe button.go{background:#7719aa;border-color:#7719aa;color:#fff;flex:1}
+.on-warte{display:flex;gap:12px;align-items:center;font-weight:bold}.on-dlg [hidden]{display:none!important}
+.on-spin{width:26px;height:26px;border:4px solid #e3d2ef;border-top-color:#7719aa;border-radius:50%;animation:onspin .8s linear infinite}
+@keyframes onspin{to{transform:rotate(360deg)}}
+@media print{.leiste,.on-dlg,.no-print{display:none!important}body{background:#fff}}
+
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 70px}
+.kopf{display:grid;grid-template-columns:1fr 120px;gap:16px;align-items:center}
+.kopf h1{font-size:clamp(28px,5vw,44px);margin:8px 0 6px}
+.kopf p{margin:0;color:var(--muted);max-width:720px}
+.chip{display:inline-block;font-size:12px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--ink);border-radius:999px;padding:3px 14px;background:#fff}
+.kopf svg{width:120px;height:auto}
+.schritt{background:#fff;border:2px solid var(--ink);border-radius:22px;padding:18px 18px 20px;margin:18px 0}
+.schritt h2{font-size:24px;margin:0 0 6px;display:flex;gap:10px;align-items:center}
+.schritt h2 .nr{background:var(--gruen);color:#fff;border-radius:999px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.schritt>p{margin:0 0 12px;color:var(--muted)}
+.schritt.zu{opacity:.45;pointer-events:none}
+.schritt.zu::after{content:"Erst den Schritt davor schaffen";display:block;font-weight:bold;color:var(--koralle);margin-top:8px}
+.staedte{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.stadt-box{border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:#EAF6FB}
+.stadt-box h3{margin:0;padding:10px 14px;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-bottom:2px solid var(--ink)}
+.zaehler{font-family:Verdana,Arial;font-size:15px;border:2px solid var(--ink);border-radius:999px;padding:2px 12px;background:var(--gelb-h)}
+.zaehler.voll{background:var(--gruen);color:#fff}
+svg.stadt{width:100%;height:auto;display:block;touch-action:manipulation}
+.hs{cursor:pointer;transition:filter .2s}
+.hs:hover,.hs.aktiv{filter:drop-shadow(0 0 6px #F5B700) drop-shadow(0 0 2px #F5B700)}
+.hs.gefunden{filter:drop-shadow(0 0 3px #3FA34D)}
+.hs.tipp{animation:tipp 1s ease-in-out 3}
+@keyframes tipp{50%{filter:drop-shadow(0 0 14px #E8553D) drop-shadow(0 0 4px #E8553D)}}
+.knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.k{font-weight:bold;font-size:16px;cursor:pointer;border:2px solid var(--ink);border-radius:12px;padding:10px 16px;min-height:48px;background:#fff}
+.k.go{background:var(--gruen);border-color:var(--gruen-d);color:#fff}
+.k:disabled{opacity:.5;cursor:default}
+.brief{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(760px,94vw);z-index:40;background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:14px 16px 16px;display:none}
+.brief.offen{display:block;animation:hoch .3s ease-out}
+@keyframes hoch{from{transform:translate(-50%,30px);opacity:0}}
+.brief .zwei{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.brief .feld{border:2px solid var(--ink);border-radius:14px;padding:10px 12px}
+.brief .stadtf{background:var(--gelb-h)}.brief .zellf{background:var(--gruen-h)}
+.brief small{display:block;font-weight:bold;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.brief b{font-size:20px;display:block;margin:2px 0 4px}
+.brief em{font-style:normal;font-size:14px;color:var(--muted)}
+.brief p{margin:0;font-size:16px;line-height:1.45}
+.brief .zu{position:absolute;right:10px;top:-18px;background:var(--ink);color:#fff;border:0;border-radius:999px;width:40px;height:40px;font-size:22px;cursor:pointer}
+.sort{display:grid;gap:10px}
+.karte{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;background:#fff}
+.karte b{font-size:18px}
+.karte .wahl{font-weight:bold;font-size:15px;cursor:pointer;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;min-height:46px;background:#fff}
+.karte .wahl.an{background:var(--ink);color:#fff}
+.karte.ok{background:var(--gruen-h);border-color:var(--gruen-d)}.karte.falsch{background:var(--rosa);border-color:var(--koralle)}
+.meldung{font-weight:bold;margin:10px 0 0;min-height:1.5em}
+.meldung.ok{color:var(--gruen-d)}.meldung.nein{color:#B53A25}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;background:#fff;margin:0 0 10px;font-size:17px;min-height:50px}
+.opt.ok{background:var(--gruen-h);border-color:var(--gruen-d)}.opt.nein{background:var(--rosa);border-color:var(--koralle)}
+.code{display:inline-block;font-family:"Arial Black",Arial;font-size:30px;letter-spacing:.12em;border:3px dashed var(--gruen-d);border-radius:14px;padding:6px 18px;background:var(--gruen-h);margin:6px 0}
+#bericht table{border-collapse:collapse;width:100%;font-size:16px}
+#bericht th,#bericht td{border:2px solid var(--ink);padding:7px 10px;text-align:left;vertical-align:top}
+#bericht th{background:var(--gruen-h)}
+#bericht td.ja{font-weight:bold;color:var(--gruen-d)}
+#bericht .titel{font-family:"Arial Black",Arial;font-size:22px;margin:0 0 8px}
+@media(max-width:600px){.kopf{grid-template-columns:1fr}.kopf svg{display:none}.brief .zwei{grid-template-columns:1fr}.karte{grid-template-columns:1fr 1fr}.karte b{grid-column:1/-1}}
+.k.on-btn{color:#fff;display:inline-flex;align-items:center;gap:8px}</style><script src="lib/onenote.js"></script></head>
+<body>
+<div class="leiste"><a href="../index.html">Zur Stunde</a><span>Stadtdetektive: zwei Städte</span></div>
+<main class="wrap">
+<header class="kopf"><div><span class="chip">NuT 8 · Zellen · Partnerarbeit</span>
+<h1>Stadtdetektive: zwei Städte, ein Geheimnis</h1>
+<p>Jede Zelle arbeitet wie eine kleine Stadt. Hier seht ihr zwei: eine <b>Tierstadt</b> und eine <b>Pflanzenstadt</b>. Tippt alles an, was euch auffällt. Jeder Fund verrät, welcher Teil der Zelle dahintersteckt.</p></div>
+<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="180" height="180" rx="40" fill="#E3F4DF"/><rect x="26" y="26" width="128" height="128" rx="16" fill="#DCC49C" stroke="#1d2b24" stroke-width="5"/><rect x="36" y="36" width="108" height="108" rx="10" fill="#FFF3C4" stroke="#E9799A" stroke-width="4"/><rect x="70" y="58" width="56" height="70" rx="20" fill="#CFE9F7" stroke="#4E9CCB" stroke-width="4"/><ellipse cx="52" cy="46" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="80" cy="42" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="110" cy="46" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="140" cy="58" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="140" cy="120" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="120" cy="142" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="80" cy="146" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="50" cy="140" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="52" cy="92" rx="11" ry="16" fill="#B48AE0" stroke="#1d2b24" stroke-width="4"/></svg></header>
+
+<section class="schritt" id="s1"><h2><span class="nr">1</span>Erkundet beide Städte</h2>
+<p>Tippt auf Grenze, Boden und Gebäude. Findet in der Tierstadt 3 und in der Pflanzenstadt 6 Dinge. Lest jeden Steckbrief zu zweit.</p>
+<div class="staedte">
+<div class="stadt-box" data-stadt="tier"><h3>Tierstadt <span class="zaehler" id="z-tier"></span></h3><svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" class="stadt" role="img" aria-label="Tierstadt: runde Stadt mit weichem Grenzzaun und Rathaus in der Mitte"><rect x="0" y="0" width="800" height="520" fill="#EAF6FB"/><path class="hs" data-id="plasma" d="M400 64C565 56 650 150 640 262C632 384 545 462 400 458C246 462 158 382 162 262C166 140 244 70 400 64Z" fill="#FFF3C4"/><g pointer-events="none" fill="none" stroke="#F2DFA0" stroke-width="10" stroke-linecap="round"><path d="M210 250C300 230 330 330 400 300S560 240 600 280"/><path d="M400 110C380 200 430 230 400 300S380 410 400 440"/><path d="M250 380C320 350 360 380 400 360"/></g><g pointer-events="none"><rect x="240" y="170" width="26.0" height="20.0" rx="2" fill="#FFFFFF" stroke="#1d2b24" stroke-width="2"/><path d="M237 170 L253.0 157.0 L269.0 170Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="249.88" y="179.0" width="6.24" height="11.0" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="290" y="140" width="26.0" height="20.0" rx="2" fill="#FCE3B0" stroke="#1d2b24" stroke-width="2"/><path d="M287 140 L303.0 127.0 L319.0 140Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="299.88" y="149.0" width="6.24" height="11.0" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="520" y="150" width="26.0" height="20.0" rx="2" fill="#FFFFFF" stroke="#1d2b24" stroke-width="2"/><path d="M517 150 L533.0 137.0 L549.0 150Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="529.88" y="159.0" width="6.24" height="11.0" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="560" y="210" width="26.0" height="20.0" rx="2" fill="#FCE3B0" stroke="#1d2b24" stroke-width="2"/><path d="M557 210 L573.0 197.0 L589.0 210Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="569.88" y="219.0" width="6.24" height="11.0" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="260" y="330" width="26.0" height="20.0" rx="2" fill="#FFFFFF" stroke="#1d2b24" stroke-width="2"/><path d="M257 330 L273.0 317.0 L289.0 330Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="269.88" y="339.0" width="6.24" height="11.0" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="300" y="395" width="26.0" height="20.0" rx="2" fill="#FCE3B0" stroke="#1d2b24" stroke-width="2"/><path d="M297 395 L313.0 382.0 L329.0 395Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="309.88" y="404.0" width="6.24" height="11.0" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="480" y="380" width="26.0" height="20.0" rx="2" fill="#FFFFFF" stroke="#1d2b24" stroke-width="2"/><path d="M477 380 L493.0 367.0 L509.0 380Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="489.88" y="389.0" width="6.24" height="11.0" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="540" y="340" width="26.0" height="20.0" rx="2" fill="#FCE3B0" stroke="#1d2b24" stroke-width="2"/><path d="M537 340 L553.0 327.0 L569.0 340Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="549.88" y="349.0" width="6.24" height="11.0" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="350" y="180" width="26.0" height="20.0" rx="2" fill="#FFFFFF" stroke="#1d2b24" stroke-width="2"/><path d="M347 180 L363.0 167.0 L379.0 180Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="359.88" y="189.0" width="6.24" height="11.0" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="450" y="170" width="26.0" height="20.0" rx="2" fill="#FCE3B0" stroke="#1d2b24" stroke-width="2"/><path d="M447 170 L463.0 157.0 L479.0 170Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="459.88" y="179.0" width="6.24" height="11.0" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="210" y="240" width="40" height="24" rx="2" fill="#D9D3C4" stroke="#1d2b24" stroke-width="2"/><rect x="238" y="222" width="8" height="18" fill="#9C958A" stroke="#1d2b24" stroke-width="2"/><circle cx="244" cy="214" r="5" fill="#fff" stroke="#1d2b24" stroke-width="1.5" opacity=".8"/><path d="M215 248h8M228 248h8" stroke="#1d2b24" stroke-width="2"/></g><g pointer-events="none"><rect x="560" y="270" width="40" height="24" rx="2" fill="#D9D3C4" stroke="#1d2b24" stroke-width="2"/><rect x="588" y="252" width="8" height="18" fill="#9C958A" stroke="#1d2b24" stroke-width="2"/><circle cx="594" cy="244" r="5" fill="#fff" stroke="#1d2b24" stroke-width="1.5" opacity=".8"/><path d="M565 278h8M578 278h8" stroke="#1d2b24" stroke-width="2"/></g><g pointer-events="none"><rect x="410" y="395" width="40" height="24" rx="2" fill="#D9D3C4" stroke="#1d2b24" stroke-width="2"/><rect x="438" y="377" width="8" height="18" fill="#9C958A" stroke="#1d2b24" stroke-width="2"/><circle cx="444" cy="369" r="5" fill="#fff" stroke="#1d2b24" stroke-width="1.5" opacity=".8"/><path d="M415 403h8M428 403h8" stroke="#1d2b24" stroke-width="2"/></g><g class="hs" data-id="kern"><rect x="344.0" y="210.0" width="112.0" height="86.0" fill="transparent"/><rect x="352.0" y="250" width="96.0" height="40.0" rx="3" fill="#B48AE0" stroke="#1d2b24" stroke-width="2.5"/><path d="M362.0 250a38.0 38.0 0 0 1 76.0 0z" fill="#9B6BD3" stroke="#1d2b24" stroke-width="2.5"/><circle cx="400" cy="208.0" r="5.0" fill="#E9A91A" stroke="#1d2b24" stroke-width="2"/><rect x="366.0" y="260.0" width="8.0" height="24.0" fill="#fff" stroke="#1d2b24" stroke-width="1.5"/><rect x="386.0" y="260.0" width="8.0" height="24.0" fill="#fff" stroke="#1d2b24" stroke-width="1.5"/><rect x="406.0" y="260.0" width="8.0" height="24.0" fill="#fff" stroke="#1d2b24" stroke-width="1.5"/><rect x="426.0" y="260.0" width="8.0" height="24.0" fill="#fff" stroke="#1d2b24" stroke-width="1.5"/><rect x="346.0" y="288.0" width="108.0" height="6.0" rx="2" fill="#7B57A8" stroke="#1d2b24" stroke-width="2"/></g><g class="hs" data-id="membran"><path d="M400 64C565 56 650 150 640 262C632 384 545 462 400 458C246 462 158 382 162 262C166 140 244 70 400 64Z" fill="none" stroke="transparent" stroke-width="34"/><path d="M400 64C565 56 650 150 640 262C632 384 545 462 400 458C246 462 158 382 162 262C166 140 244 70 400 64Z" fill="none" stroke="#E9799A" stroke-width="9" opacity=".85"/><path d="M400 64C565 56 650 150 640 262C632 384 545 462 400 458C246 462 158 382 162 262C166 140 244 70 400 64Z" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 9"/></g><g pointer-events="none" transform="translate(171 230) rotate(90)"><rect x="-12" y="-7" width="17" height="14" rx="2" fill="#E9A91A" stroke="#1d2b24" stroke-width="2"/><rect x="5" y="-5" width="8" height="11" rx="2" fill="#fff" stroke="#1d2b24" stroke-width="2"/></g><g pointer-events="none" transform="translate(630 300) rotate(-80)"><rect x="-12" y="-7" width="17" height="14" rx="2" fill="#E9A91A" stroke="#1d2b24" stroke-width="2"/><rect x="5" y="-5" width="8" height="11" rx="2" fill="#fff" stroke="#1d2b24" stroke-width="2"/></g><g pointer-events="none" transform="translate(470 459) rotate(10)"><rect x="-12" y="-7" width="17" height="14" rx="2" fill="#E9A91A" stroke="#1d2b24" stroke-width="2"/><rect x="5" y="-5" width="8" height="11" rx="2" fill="#fff" stroke="#1d2b24" stroke-width="2"/></g></svg></div>
+<div class="stadt-box" data-stadt="pflanze"><h3>Pflanzenstadt <span class="zaehler" id="z-pflanze"></span></h3><svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" class="stadt" role="img" aria-label="Pflanzenstadt: rechteckige Stadt mit Steinmauer, großem See und Solarfeldern"><rect x="0" y="0" width="800" height="520" fill="#EAF6FB"/><rect class="hs" data-id="plasma" x="132" y="72" width="536" height="376" rx="12" fill="#FFF3C4"/><g pointer-events="none" fill="none" stroke="#F2DFA0" stroke-width="9" stroke-linecap="round"><path d="M150 230H290M150 440V90M240 100V440M290 410H650"/></g><g pointer-events="none"><rect x="160" y="110" width="23.400000000000002" height="18.0" rx="2" fill="#FFFFFF" stroke="#1d2b24" stroke-width="2"/><path d="M157 110 L171.7 98.3 L186.4 110Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="168.892" y="118.1" width="5.6160000000000005" height="9.9" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="255" y="340" width="23.400000000000002" height="18.0" rx="2" fill="#FCE3B0" stroke="#1d2b24" stroke-width="2"/><path d="M252 340 L266.7 328.3 L281.4 340Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="263.892" y="348.1" width="5.6160000000000005" height="9.9" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="180" y="360" width="23.400000000000002" height="18.0" rx="2" fill="#FFFFFF" stroke="#1d2b24" stroke-width="2"/><path d="M177 360 L191.7 348.3 L206.4 360Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="188.892" y="368.1" width="5.6160000000000005" height="9.9" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="630" y="100" width="23.400000000000002" height="18.0" rx="2" fill="#FCE3B0" stroke="#1d2b24" stroke-width="2"/><path d="M627 100 L641.7 88.3 L656.4 100Z" fill="#E8553D" stroke="#1d2b24" stroke-width="2" stroke-linejoin="round"/><rect x="638.892" y="108.1" width="5.6160000000000005" height="9.9" fill="#1d2b24" opacity=".55"/></g><g pointer-events="none"><rect x="250" y="270" width="40" height="24" rx="2" fill="#D9D3C4" stroke="#1d2b24" stroke-width="2"/><rect x="278" y="252" width="8" height="18" fill="#9C958A" stroke="#1d2b24" stroke-width="2"/><circle cx="284" cy="244" r="5" fill="#fff" stroke="#1d2b24" stroke-width="1.5" opacity=".8"/><path d="M255 278h8M268 278h8" stroke="#1d2b24" stroke-width="2"/></g><g class="hs" data-id="vakuole"><rect x="300" y="122" width="300" height="270" rx="62" fill="#9FD3F0" stroke="#3B8FC4" stroke-width="4"/><path d="M340 190q15-10 30 0t30 0M420 250q15-10 30 0t30 0M360 320q15-10 30 0t30 0M480 170q15-10 30 0t30 0M500 330q15-10 30 0t30 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="440" y="392" width="40" height="14" fill="#7FB9DD" stroke="#1d2b24" stroke-width="2"/></g><g class="hs" data-id="chloro"><rect x="150" y="270" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M164.0 270v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M178.0 270v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M192.0 270v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M150 285.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="150" y="320" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M164.0 320v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M178.0 320v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M192.0 320v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M150 335.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="160" y="400" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M174.0 400v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M188.0 400v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M202.0 400v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M160 415.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="300" y="405" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M314.0 405v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M328.0 405v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M342.0 405v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M300 420.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="370" y="405" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M384.0 405v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M398.0 405v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M412.0 405v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M370 420.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="540" y="405" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M554.0 405v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M568.0 405v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M582.0 405v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M540 420.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="606" y="140" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M620.0 140v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M634.0 140v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M648.0 140v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M606 155.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="606" y="200" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M620.0 200v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M634.0 200v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M648.0 200v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M606 215.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="606" y="260" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M620.0 260v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M634.0 260v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M648.0 260v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M606 275.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="606" y="320" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M620.0 320v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M634.0 320v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M648.0 320v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M606 335.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="310" y="84" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M324.0 84v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M338.0 84v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M352.0 84v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M310 99.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="400" y="84" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M414.0 84v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M428.0 84v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M442.0 84v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M400 99.0h56" stroke="#E6F7D9" stroke-width="1.5"/><rect x="490" y="84" width="56" height="30" rx="7" fill="#3E9B45" stroke="#1d2b24" stroke-width="2.5"/><path d="M504.0 84v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M518.0 84v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M532.0 84v30" stroke="#E6F7D9" stroke-width="1.5"/><path d="M490 99.0h56" stroke="#E6F7D9" stroke-width="1.5"/></g><g class="hs" data-id="kern"><rect x="156.2" y="146.0" width="97.6" height="73.1" fill="transparent"/><rect x="164.2" y="180" width="81.6" height="34.0" rx="3" fill="#B48AE0" stroke="#1d2b24" stroke-width="2.5"/><path d="M172.7 180a32.3 32.3 0 0 1 64.6 0z" fill="#9B6BD3" stroke="#1d2b24" stroke-width="2.5"/><circle cx="205" cy="144.29999999999998" r="4.25" fill="#E9A91A" stroke="#1d2b24" stroke-width="2"/><rect x="176.1" y="188.5" width="6.8" height="20.4" fill="#fff" stroke="#1d2b24" stroke-width="1.5"/><rect x="193.1" y="188.5" width="6.8" height="20.4" fill="#fff" stroke="#1d2b24" stroke-width="1.5"/><rect x="210.1" y="188.5" width="6.8" height="20.4" fill="#fff" stroke="#1d2b24" stroke-width="1.5"/><rect x="227.1" y="188.5" width="6.8" height="20.4" fill="#fff" stroke="#1d2b24" stroke-width="1.5"/><rect x="158.2" y="212.3" width="93.6" height="5.1" rx="2" fill="#7B57A8" stroke="#1d2b24" stroke-width="2"/></g><g class="hs" data-id="membran"><rect x="132" y="72" width="536" height="376" rx="12" fill="none" stroke="transparent" stroke-width="20"/><rect x="132" y="72" width="536" height="376" rx="12" fill="none" stroke="#E9799A" stroke-width="6" opacity=".9"/></g><g class="hs" data-id="wand"><rect x="110" y="50" width="580" height="420" rx="18" fill="none" stroke="transparent" stroke-width="44"/><rect x="110" y="50" width="580" height="420" rx="18" fill="none" stroke="#B98A5E" stroke-width="28"/><rect x="96" y="36" width="608" height="448" rx="26" fill="none" stroke="#1d2b24" stroke-width="2.5"/><rect x="124" y="64" width="552" height="392" rx="10" fill="none" stroke="#1d2b24" stroke-width="2"/><path d="M120 40v20M138 460v20" stroke="#8E6440" stroke-width="2"/><path d="M156 40v20M174 460v20" stroke="#8E6440" stroke-width="2"/><path d="M192 40v20M210 460v20" stroke="#8E6440" stroke-width="2"/><path d="M228 40v20M246 460v20" stroke="#8E6440" stroke-width="2"/><path d="M264 40v20M282 460v20" stroke="#8E6440" stroke-width="2"/><path d="M300 40v20M318 460v20" stroke="#8E6440" stroke-width="2"/><path d="M336 40v20M354 460v20" stroke="#8E6440" stroke-width="2"/><path d="M372 40v20M390 460v20" stroke="#8E6440" stroke-width="2"/><path d="M408 40v20M426 460v20" stroke="#8E6440" stroke-width="2"/><path d="M444 40v20M462 460v20" stroke="#8E6440" stroke-width="2"/><path d="M480 40v20M498 460v20" stroke="#8E6440" stroke-width="2"/><path d="M516 40v20M534 460v20" stroke="#8E6440" stroke-width="2"/><path d="M552 40v20M570 460v20" stroke="#8E6440" stroke-width="2"/><path d="M588 40v20M606 460v20" stroke="#8E6440" stroke-width="2"/><path d="M624 40v20M642 460v20" stroke="#8E6440" stroke-width="2"/><path d="M660 40v20M678 460v20" stroke="#8E6440" stroke-width="2"/><path d="M100 70h20M680 88h20" stroke="#8E6440" stroke-width="2"/><path d="M100 106h20M680 124h20" stroke="#8E6440" stroke-width="2"/><path d="M100 142h20M680 160h20" stroke="#8E6440" stroke-width="2"/><path d="M100 178h20M680 196h20" stroke="#8E6440" stroke-width="2"/><path d="M100 214h20M680 232h20" stroke="#8E6440" stroke-width="2"/><path d="M100 250h20M680 268h20" stroke="#8E6440" stroke-width="2"/><path d="M100 286h20M680 304h20" stroke="#8E6440" stroke-width="2"/><path d="M100 322h20M680 340h20" stroke="#8E6440" stroke-width="2"/><path d="M100 358h20M680 376h20" stroke="#8E6440" stroke-width="2"/><path d="M100 394h20M680 412h20" stroke="#8E6440" stroke-width="2"/><path d="M100 430h20M680 448h20" stroke="#8E6440" stroke-width="2"/></g></svg></div>
+</div>
+<div class="knoepfe"><button class="k tippk" type="button" data-stadt="tier">Tipp für die Tierstadt</button><button class="k tippk" type="button" data-stadt="pflanze">Tipp für die Pflanzenstadt</button></div>
+</section>
+
+<section class="schritt zu" id="s2"><h2><span class="nr">2</span>Was hat wer?</h2>
+<p>Sortiert jeden Zellbestandteil. Gibt es ihn in beiden Zellen oder nur in der Pflanzenzelle?</p>
+<div class="sort"><div class="karte" data-id="membran"><b>Zellmembran</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div><div class="karte" data-id="plasma"><b>Zellplasma</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div><div class="karte" data-id="kern"><b>Zellkern</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div><div class="karte" data-id="wand"><b>Zellwand</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div><div class="karte" data-id="vakuole"><b>Vakuole</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div><div class="karte" data-id="chloro"><b>Chloroplasten</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div></div>
+<div class="knoepfe"><button class="k go" type="button" id="pruefSort">Prüfen</button></div>
+<p class="meldung" id="mSort" aria-live="polite"></p>
+</section>
+
+<section class="schritt zu" id="s3"><h2><span class="nr">3</span>Detektivfrage</h2>
+<p>Ein Baum kann 30 Meter hoch werden und hat keine Knochen. Was hält ihn aufrecht?</p>
+<button class="opt" type="button" data-ok="1">Seine Zellen haben feste Zellwände, und die vollen Vakuolen drücken von innen dagegen. Wie viele stabile Dosen übereinander.</button><button class="opt" type="button" data-ok="0">Sein Zellkern ist besonders groß und stützt die Zelle.</button><button class="opt" type="button" data-ok="0">Die Chloroplasten machen das Holz hart.</button>
+<p class="meldung" id="mFrage" aria-live="polite"></p>
+</section>
+
+<section class="schritt zu" id="s4"><h2><span class="nr">4</span>Fall gelöst!</h2>
+<p>Zeigt eurer Lehrkraft diesen Code:</p>
+<div class="code">STEINMAUER</div>
+<div id="bericht" style="background:#fff;padding:12px 4px 4px">
+<p class="titel">Mein Detektivbericht: Tierzelle und Pflanzenzelle</p>
+<table><tr><th>Zellbestandteil</th><th>In der Stadt</th><th>Aufgabe in der Zelle</th><th>Wo?</th></tr><tr><td><b>Zellmembran</b></td><td>Der weiche Grenzzaun</td><td>Eine dünne Haut um die Zelle. Sie grenzt die Zelle ab und bestimmt, welche Stoffe hinein und hinaus dürfen.</td><td class="ja">Tier und Pflanze</td></tr><tr><td><b>Zellplasma</b></td><td>Der Glibber-Boden</td><td>Füllt die Zelle aus. Es ist gelartig, durchsichtig und zähflüssig. Darin liegen der Zellkern und alle anderen Zellbestandteile.</td><td class="ja">Tier und Pflanze</td></tr><tr><td><b>Zellkern</b></td><td>Das Rathaus</td><td>Steuert alle Lebensvorgänge in der Zelle. Er enthält die Erbinformation, also den Bauplan.</td><td class="ja">Tier und Pflanze</td></tr><tr><td><b>Zellwand</b></td><td>Die Stadtmauer aus Stein</td><td>Eine feste Hülle außen um die Pflanzenzelle. Sie gibt Schutz, Festigkeit und Form. Tierzellen haben keine.</td><td class="ja">nur Pflanze</td></tr><tr><td><b>Vakuole</b><br><span style=font-size:13px>(auch: Zellsaftraum)</span></td><td>Der große Stausee</td><td>Ein Hohlraum voll Zellsaft. Bei älteren Pflanzenzellen ist er oft riesig. Ist er prall gefüllt, wird die Zelle fest.</td><td class="ja">nur Pflanze</td></tr><tr><td><b>Chloroplasten</b><br><span style=font-size:13px>(auch: Blattgrünkörner)</span></td><td>Die Solarfelder</td><td>Grüne Körnchen. Hier läuft die Fotosynthese: Mit Sonnenlicht stellt die Pflanze ihre Nahrung (Zucker) her. Sie machen die Pflanze grün.</td><td class="ja">nur Pflanze</td></tr></table>
+<p style="font-size:15px;margin:10px 0 0"><b>Merke:</b> Alle Lebewesen bestehen aus Zellen. Tier- und Pflanzenzellen haben Zellmembran, Zellplasma und Zellkern. Nur Pflanzenzellen haben zusätzlich Zellwand, Vakuole und Chloroplasten.</p>
+</div>
+<div class="knoepfe no-print"><button class="k on-btn" type="button" onclick="inOneNote(document.querySelector('#bericht'),'Detektivbericht Zellen')"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="20" height="24" rx="3" fill="#fff"/><path d="M7 22V10h2.4l4.6 7.6V10H16v12h-2.3L9 14.3V22z" fill="#7719aa"/><rect x="20" y="7" width="10" height="18" rx="2" fill="#fff" opacity=".7"/></svg>In OneNote einfügen</button><a class="k go" href="hefteintrag.html" style="text-decoration:none;display:inline-flex;align-items:center">Weiter zum Hefteintrag</a></div>
+</section>
+<div class="knoepfe"><button class="k" type="button" id="neu">Von vorne anfangen</button></div>
+</main>
+<div class="brief" id="brief" role="dialog" aria-live="polite"><button class="zu" id="bZu" type="button" aria-label="Schließen">×</button>
+<div class="zwei"><div class="feld stadtf"><small>In der Stadt</small><b id="bStadt"></b><p id="bStadtT"></p></div>
+<div class="feld zellf"><small>In der Zelle</small><b id="bZelle"></b><em id="bZusatz"></em><p id="bZelleT"></p></div></div></div>
+<dialog class="on-dlg" id="onDlg" aria-labelledby="onTitel">
+<div class="on-kopf"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="20" height="24" rx="3" fill="#fff"/><path d="M7 22V10h2.4l4.6 7.6V10H16v12h-2.3L9 14.3V22z" fill="#7719aa"/><rect x="20" y="7" width="10" height="18" rx="2" fill="#fff" opacity=".7"/></svg><span id="onTitel">In OneNote einfügen</span></div>
+<div class="on-in">
+<div id="onWarte" class="on-warte"><div class="on-spin"></div>PDF wird erstellt …</div>
+<div id="onFertig" hidden>
+<ol><li>Tippe auf <b>An OneNote senden</b>.</li>
+<li>Wähle im Teilen-Menü <b>OneNote</b>. Siehst du es nicht, wische die App-Reihe nach links und tippe auf <b>Mehr</b>.</li>
+<li>Wähle dein <b>NuT-Heft</b> und den richtigen <b>Abschnitt</b>.</li></ol>
+<div class="on-wichtig"><b>Wichtig:</b> Fragt OneNote, wie die Datei eingefügt werden soll, wähle <b>„Ausdruck einfügen“</b>, nicht „Anlage“. Nur dann siehst du das Blatt direkt auf deiner Seite.</div>
+<div class="on-reihe"><button type="button" class="go" id="onSenden">An OneNote senden</button><button type="button" id="onZu">Schließen</button></div>
+<p style="font-size:13px;color:#56645c;margin:12px 0 0">Klappt das Senden nicht? <button type="button" id="onLaden" style="font-size:13px;font-weight:bold;background:none;border:0;padding:0;color:#5a0f86;text-decoration:underline;cursor:pointer">PDF speichern</button>, dann in OneNote auf <b>Einfügen</b>, <b>Datei</b> und <b>Ausdruck einfügen</b>.</p>
+</div>
+<div id="onFehler" hidden><p style="margin:0 0 12px">Das PDF konnte nicht erstellt werden. Nimm stattdessen <b>Drucken / PDF</b> oben auf der Seite.</p><div class="on-reihe"><button type="button" id="onZu2">Schließen</button></div></div>
+</div></dialog>
+<script>
+const T={"membran": ["Der weiche Grenzzaun", "Ein dünner, biegsamer Zaun um die ganze Stadt. An den Toren wird kontrolliert: Nur bestimmte Lastwagen dürfen rein und raus.", "Zellmembran", "", "Eine dünne Haut um die Zelle. Sie grenzt die Zelle ab und bestimmt, welche Stoffe hinein und hinaus dürfen.", false], "plasma": ["Der Glibber-Boden", "Die ganze Stadt steht auf durchsichtigem Gelee. Darin liegt alles, und darin wird alles hin und her transportiert.", "Zellplasma", "", "Füllt die Zelle aus. Es ist gelartig, durchsichtig und zähflüssig. Darin liegen der Zellkern und alle anderen Zellbestandteile.", false], "kern": ["Das Rathaus", "Hier wird alles entschieden. Im Archiv liegen die Baupläne für die ganze Stadt.", "Zellkern", "", "Steuert alle Lebensvorgänge in der Zelle. Er enthält die Erbinformation, also den Bauplan.", false], "wand": ["Die Stadtmauer aus Stein", "Hart und fest. Sie schützt die Stadt und hält sie in Form, auch bei Sturm.", "Zellwand", "", "Eine feste Hülle außen um die Pflanzenzelle. Sie gibt Schutz, Festigkeit und Form. Tierzellen haben keine.", true], "vakuole": ["Der große Stausee", "Ein riesiger Wasserspeicher mitten in der Stadt. Ist er voll, drückt er von innen gegen die Mauer.", "Vakuole", "auch: Zellsaftraum", "Ein Hohlraum voll Zellsaft. Bei älteren Pflanzenzellen ist er oft riesig. Ist er prall gefüllt, wird die Zelle fest.", true], "chloro": ["Die Solarfelder", "Grüne Felder, die aus Sonnenlicht Energie gewinnen. Davon lebt die ganze Stadt.", "Chloroplasten", "auch: Blattgrünkörner", "Grüne Körnchen. Hier läuft die Fotosynthese: Mit Sonnenlicht stellt die Pflanze ihre Nahrung (Zucker) her. Sie machen die Pflanze grün.", true]},TIER=["membran", "plasma", "kern"],ALLE=["membran", "plasma", "kern", "wand", "vakuole", "chloro"],KEY='zelle-staedte-v1';
+let st={tier:[],pflanze:[],sort:false,frage:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const brief=$('#brief');
+function zeige(id){
+  const t=T[id];
+  $('#bStadt').textContent=t[0];$('#bStadtT').textContent=t[1];
+  $('#bZelle').textContent=t[2];$('#bZusatz').textContent=t[3];$('#bZelleT').textContent=t[4];
+  brief.classList.add('offen');
+}
+$('#bZu').onclick=()=>{brief.classList.remove('offen');$$('.hs.aktiv').forEach(h=>h.classList.remove('aktiv'));};
+function stand(){
+  ['tier','pflanze'].forEach(s=>{
+    const soll=s==='tier'?TIER.length:ALLE.length,ist=st[s].length,z=$('#z-'+s);
+    z.textContent='Gefunden: '+ist+' von '+soll;z.classList.toggle('voll',ist>=soll);
+    $$('[data-stadt="'+s+'"] .hs').forEach(h=>h.classList.toggle('gefunden',st[s].includes(h.dataset.id)));
+  });
+  const fertig1=st.tier.length>=TIER.length&&st.pflanze.length>=ALLE.length;
+  $('#s2').classList.toggle('zu',!fertig1);
+  $('#s3').classList.toggle('zu',!st.sort);
+  $('#s4').classList.toggle('zu',!st.frage);
+  if(st.sort){$$('.karte').forEach(k=>{const r=T[k.dataset.id][5]?'pflanze':'beide';k.querySelectorAll('.wahl').forEach(w=>w.classList.toggle('an',w.dataset.w===r));k.classList.add('ok');});$('#mSort').textContent='Alles richtig sortiert!';$('#mSort').className='meldung ok';}
+  if(st.frage){$$('.opt').forEach(o=>{if(o.dataset.ok==='1')o.classList.add('ok')});$('#mFrage').textContent='Genau! Deshalb stehen Pflanzen, auch ohne Knochen.';$('#mFrage').className='meldung ok';}
+}
+$$('[data-stadt]').forEach(box=>{
+  const s=box.dataset.stadt;
+  box.querySelectorAll('.hs').forEach(h=>h.addEventListener('click',e=>{
+    e.stopPropagation();$$('.hs.aktiv').forEach(x=>x.classList.remove('aktiv'));h.classList.add('aktiv');
+    const id=h.dataset.id;if(!st[s].includes(id)){st[s].push(id);save();}
+    zeige(id);stand();
+  }));
+});
+$$('.tippk').forEach(b=>b.onclick=()=>{
+  const s=b.dataset.stadt,box=$('[data-stadt="'+s+'"]');
+  const offen=[...box.querySelectorAll('.hs')].filter(h=>!st[s].includes(h.dataset.id));
+  if(!offen.length){b.textContent='Alles gefunden!';return;}
+  const h=offen[0];h.classList.remove('tipp');void h.getBoundingClientRect();h.classList.add('tipp');
+});
+$$('.karte .wahl').forEach(w=>w.onclick=()=>{const k=w.closest('.karte');k.classList.remove('ok','falsch');k.querySelectorAll('.wahl').forEach(x=>x.classList.toggle('an',x===w));});
+$('#pruefSort').onclick=()=>{
+  let ok=0,offen=0;
+  $$('.karte').forEach(k=>{const an=k.querySelector('.wahl.an');k.classList.remove('ok','falsch');if(!an){offen++;return;}
+    const r=T[k.dataset.id][5]?'pflanze':'beide';if(an.dataset.w===r){ok++;k.classList.add('ok')}else k.classList.add('falsch');});
+  const m=$('#mSort');
+  if(offen){m.textContent='Noch '+offen+' Karte(n) ohne Antwort.';m.className='meldung nein';return;}
+  if(ok===ALLE.length){st.sort=true;save();stand();m.textContent='Alles richtig sortiert!';m.className='meldung ok';}
+  else{m.textContent=ok+' von '+ALLE.length+' richtig. Schaut euch die roten Karten in den Städten nochmal an.';m.className='meldung nein';}
+};
+$$('.opt').forEach(o=>o.onclick=()=>{
+  $$('.opt').forEach(x=>x.classList.remove('ok','nein'));
+  if(o.dataset.ok==='1'){o.classList.add('ok');st.frage=true;save();stand();}
+  else{o.classList.add('nein');$('#mFrage').textContent='Nicht ganz. Denkt an Tüte und Dose.';$('#mFrage').className='meldung nein';}
+});
+$('#neu').onclick=()=>{if(!confirm('Wirklich von vorne anfangen?'))return;st={tier:[],pflanze:[],sort:false,frage:false};save();
+  $$('.karte').forEach(k=>{k.classList.remove('ok','falsch');k.querySelectorAll('.wahl').forEach(w=>w.classList.remove('an'))});
+  $$('.opt').forEach(x=>x.classList.remove('ok','nein'));$('#mSort').textContent='';$('#mFrage').textContent='';stand();scrollTo(0,0);};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#bZu').click();});
+stand();
+</script>
+</body></html>
