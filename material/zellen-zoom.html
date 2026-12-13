@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoom in die Zelle</title><meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+:root{--ink:#1d2b24;--muted:#56645c;--bg:#F4F8F1;--paper:#fff;--gruen:#3FA34D;--gruen-d:#1E6B3E;--gruen-h:#E3F4DF;
+--gelb:#E9A91A;--gelb-h:#FCEFD0;--koralle:#E8553D;--rosa:#FBE0DA;--blau-h:#DDEFF8}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Verdana,Arial,Helvetica,sans-serif;font-size:18px;line-height:1.5;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;line-height:1.1}
+button{font:inherit;color:inherit}
+.leiste{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.leiste a,.leiste button{font-weight:bold;font-size:15px;color:#fff;background:transparent;border:2px solid #fff;border-radius:12px;padding:8px 14px;min-height:46px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.leiste .druck{background:var(--gruen);border-color:var(--gruen)}
+.leiste span{color:#cfd8d2;font-size:14px}
+.on-btn{background:#7719aa!important;border-color:#7719aa!important}
+.on-btn svg{width:22px;height:22px;flex:none}
+.on-dlg{border:2px solid var(--ink);border-radius:20px;padding:0;max-width:min(520px,94vw);width:100%;background:#fff;color:var(--ink);font-family:Verdana,Arial,sans-serif}
+.on-dlg::backdrop{background:rgba(29,43,36,.55)}
+.on-kopf{background:#7719aa;color:#fff;padding:14px 18px;font-family:"Arial Black",Arial,sans-serif;font-size:20px;display:flex;gap:10px;align-items:center}
+.on-kopf svg{width:30px;height:30px}
+.on-in{padding:14px 18px 18px;font-size:16px;line-height:1.5}
+.on-in ol{margin:6px 0 12px;padding-left:22px}.on-in li{margin:4px 0}
+.on-wichtig{background:#f3e8fb;border:2px solid #7719aa;border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.on-wichtig b{color:#5a0f86}
+.on-reihe{display:flex;gap:10px;flex-wrap:wrap}
+.on-reihe button{font-weight:bold;font-size:16px;cursor:pointer;border:2px solid var(--ink);border-radius:12px;padding:10px 16px;min-height:50px;background:#fff}
+.on-reihe button.go{background:#7719aa;border-color:#7719aa;color:#fff;flex:1}
+.on-warte{display:flex;gap:12px;align-items:center;font-weight:bold}.on-dlg [hidden]{display:none!important}
+.on-spin{width:26px;height:26px;border:4px solid #e3d2ef;border-top-color:#7719aa;border-radius:50%;animation:onspin .8s linear infinite}
+@keyframes onspin{to{transform:rotate(360deg)}}
+@media print{.leiste,.on-dlg,.no-print{display:none!important}body{background:#fff}}
+
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 70px}
+.kopf{display:grid;grid-template-columns:1fr 120px;gap:16px;align-items:center}
+.kopf h1{font-size:clamp(28px,5vw,44px);margin:8px 0 6px}
+.kopf p{margin:0;color:var(--muted);max-width:760px}
+.chip{display:inline-block;font-size:12px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;border:2px solid var(--ink);border-radius:999px;padding:3px 14px;background:#fff}
+.kopf svg{width:120px;height:auto}
+.schritt{background:#fff;border:2px solid var(--ink);border-radius:22px;padding:18px 18px 20px;margin:18px 0}
+.schritt h2{font-size:24px;margin:0 0 6px;display:flex;gap:10px;align-items:center}
+.schritt h2 .nr{background:var(--gruen);color:#fff;border-radius:999px;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.schritt>p{margin:0 0 12px;color:var(--muted)}
+.schritt.zu{opacity:.45;pointer-events:none}
+.schritt.zu::after{content:"Erst den Schritt davor schaffen";display:block;font-weight:bold;color:var(--koralle);margin-top:8px}
+.zellen{display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:16px}
+.box{border:2px solid var(--ink);border-radius:18px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.box h3{margin:0;padding:10px 14px;font-size:20px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px solid var(--ink)}
+.zaehler{font-family:Verdana,Arial;font-size:15px;border:2px solid var(--ink);border-radius:999px;padding:2px 12px;background:var(--gelb-h);white-space:nowrap}
+.zaehler.voll{background:var(--gruen);color:#fff}
+.sicht{position:relative;aspect-ratio:4/3;overflow:hidden;background:#111;touch-action:manipulation}
+.sicht .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.3s cubic-bezier(.6,0,.3,1),opacity .6s ease .7s}
+.sicht .ring{position:absolute;width:22%;aspect-ratio:1;border:4px solid #FFD54A;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px rgba(0,0,0,.35);animation:puls 1.6s ease-in-out infinite;transition:opacity .3s;pointer-events:none}
+@keyframes puls{50%{transform:translate(-50%,-50%) scale(1.12)}}
+.sicht svg.zelle{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform:scale(.25);transition:opacity .6s ease .8s,transform .9s cubic-bezier(.2,.8,.2,1) .7s;pointer-events:none}
+.sicht.drin .foto{opacity:0}
+.sicht.drin .ring{opacity:0}
+.sicht.drin svg.zelle{opacity:1;transform:none;pointer-events:auto}
+.etikett{position:absolute;left:10px;bottom:10px;z-index:3;background:rgba(255,255,255,.92);border:2px solid var(--ink);border-radius:10px;padding:3px 10px;font-size:13px;font-weight:bold;pointer-events:none}
+.hs{cursor:pointer;transition:filter .2s,opacity .2s}
+.hs:hover,.hs.aktiv{filter:drop-shadow(0 0 5px #F5B700) drop-shadow(0 0 2px #F5B700)}
+.hs.hit.aktiv{stroke:rgba(245,183,0,.45)}
+.hs.gefunden:not(.aktiv):not(.hit){filter:drop-shadow(0 0 2px #3FA34D)}
+.hs.tipp{animation:tipp 1s ease-in-out 3}
+.hs.hit.tipp{animation:tipps 1s ease-in-out 3}
+@keyframes tipp{50%{filter:drop-shadow(0 0 14px #E8553D) drop-shadow(0 0 4px #E8553D)}}
+@keyframes tipps{50%{stroke:rgba(232,85,61,.6)}}
+.steuer{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;border-top:2px solid var(--ink);background:#F7FAF5}
+.k{font-weight:bold;font-size:16px;cursor:pointer;border:2px solid var(--ink);border-radius:12px;padding:10px 16px;min-height:48px;background:#fff;font-family:inherit;color:var(--ink)}
+.k.go{background:var(--gruen);border-color:var(--gruen-d);color:#fff}
+.k[hidden]{display:none}
+.info{padding:12px 14px 14px;border-top:2px solid var(--ink);min-height:150px}
+.info .leer{color:var(--muted);margin:0}
+.info b.name{font-family:"Arial Black",Arial;font-size:22px;display:block}
+.info em{font-style:normal;font-size:14px;color:var(--muted)}
+.info .feld{border-radius:12px;padding:8px 12px;margin-top:8px;font-size:16px;line-height:1.45}
+.info .feld small{display:block;font-weight:bold;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--gruen-d)}
+.info .auf{background:var(--gruen-h)}.info .mik{background:var(--blau-h)}
+.info .mik small{color:#2D6B93}
+.knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.sort{display:grid;gap:10px}
+.karte{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;border:2px solid var(--ink);border-radius:14px;padding:8px 12px;background:#fff}
+.karte b{font-size:18px}
+.karte .wahl{font-weight:bold;font-size:15px;cursor:pointer;border:2px solid var(--ink);border-radius:999px;padding:8px 14px;min-height:46px;background:#fff;font-family:inherit;color:var(--ink)}
+.karte .wahl.an{background:var(--ink);color:#fff}
+.karte.ok{background:var(--gruen-h);border-color:var(--gruen-d)}.karte.falsch{background:var(--rosa);border-color:var(--koralle)}
+.meldung{font-weight:bold;margin:10px 0 0;min-height:1.5em}
+.meldung.ok{color:var(--gruen-d)}.meldung.nein{color:#B53A25}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;cursor:pointer;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;background:#fff;margin:0 0 10px;font-size:17px;min-height:50px;font-family:inherit;color:var(--ink)}
+.opt.ok{background:var(--gruen-h);border-color:var(--gruen-d)}.opt.nein{background:var(--rosa);border-color:var(--koralle)}
+.code{display:inline-block;font-family:"Arial Black",Arial;font-size:30px;letter-spacing:.12em;border:3px dashed var(--gruen-d);border-radius:14px;padding:6px 18px;background:var(--gruen-h);margin:6px 0}
+#bericht table{border-collapse:collapse;width:100%;font-size:16px}
+#bericht th,#bericht td{border:2px solid var(--ink);padding:7px 10px;text-align:left;vertical-align:top}
+#bericht th{background:var(--gruen-h)}
+#bericht td.ja{font-weight:bold;color:var(--gruen-d);text-align:center}
+#bericht .titel{font-family:"Arial Black",Arial;font-size:22px;margin:0 0 8px}
+@media(max-width:600px){.kopf{grid-template-columns:1fr}.kopf svg{display:none}.zellen{grid-template-columns:1fr}.karte{grid-template-columns:1fr 1fr}.karte b{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.sicht .foto,.sicht svg.zelle{transition:none}.sicht .ring{animation:none}}
+.k.on-btn{color:#fff;display:inline-flex;align-items:center;gap:8px}</style><script src="lib/onenote.js"></script></head>
+<body>
+<div class="leiste"><a href="../index.html">Zur Stunde</a><span>Zoom in die Zelle</span></div>
+<main class="wrap">
+<header class="kopf"><div><span class="chip">NuT 8 · Zellen · Partnerarbeit</span>
+<h1>Zoom in die Zelle</h1>
+<p>Ihr seht zwei echte Mikroskopbilder vom Anfang der Stunde. Zoomt in je eine Zelle hinein und untersucht sie Teil für Teil: Was macht dieser Teil in der Zelle, und woran erkennt ihr ihn unter dem Mikroskop?</p></div>
+<svg viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="180" height="180" rx="40" fill="#E3F4DF"/><rect x="26" y="26" width="128" height="128" rx="16" fill="#DCC49C" stroke="#1d2b24" stroke-width="5"/><rect x="36" y="36" width="108" height="108" rx="10" fill="#FFF3C4" stroke="#E9799A" stroke-width="4"/><rect x="70" y="58" width="56" height="70" rx="20" fill="#CFE9F7" stroke="#4E9CCB" stroke-width="4"/><ellipse cx="52" cy="46" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="80" cy="42" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="110" cy="46" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="140" cy="58" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="140" cy="120" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="120" cy="142" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="80" cy="146" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="50" cy="140" rx="9" ry="6" fill="#3FA34D" stroke="#1E6B3E" stroke-width="2"/><ellipse cx="52" cy="92" rx="11" ry="16" fill="#B48AE0" stroke="#1d2b24" stroke-width="4"/></svg></header>
+
+<section class="schritt" id="s1"><h2><span class="nr">1</span>Hineinzoomen und erforschen</h2>
+<p>Erforscht in der Tierzelle 3 und in der Pflanzenzelle 6 Bestandteile. Lest jede Erklärung zu zweit.</p>
+<div class="zellen"><div class="box" data-box="tier">
+<h3>Tierzelle (Mensch) <span class="zaehler" id="z-tier"></span></h3>
+<div class="sicht" id="v-tier">
+<img class="foto" src="../bilder/r2-mikro.jpg" alt="Mundschleimhaut, mit Methylenblau gefärbt unter dem Lichtmikroskop" style="object-position:33% 47%;transform-origin:33% 47%">
+<div class="ring" style="left:33%;top:47%"></div><svg viewBox="0 0 600 450" class="zelle" data-zelle="tier" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modell einer Tierzelle">
+<rect width="600" height="450" fill="#EEF4F8"/>
+<path class="hs" data-id="plasma" d="M120 110C220 50 400 62 482 130C548 190 532 300 462 360C382 422 220 412 140 352C68 300 52 172 120 110Z" fill="#FFF3C4"/>
+<g pointer-events="none"><circle cx="170" cy="150" r="2.4" fill="#CDB46A"/><circle cx="210" cy="120" r="2.4" fill="#CDB46A"/><circle cx="260" cy="105" r="2.4" fill="#CDB46A"/><circle cx="380" cy="110" r="2.4" fill="#CDB46A"/><circle cx="430" cy="150" r="2.4" fill="#CDB46A"/><circle cx="470" cy="210" r="2.4" fill="#CDB46A"/><circle cx="455" cy="290" r="2.4" fill="#CDB46A"/><circle cx="410" cy="330" r="2.4" fill="#CDB46A"/><circle cx="360" cy="360" r="2.4" fill="#CDB46A"/><circle cx="300" cy="372" r="2.4" fill="#CDB46A"/><circle cx="230" cy="360" r="2.4" fill="#CDB46A"/><circle cx="180" cy="320" r="2.4" fill="#CDB46A"/><circle cx="140" cy="270" r="2.4" fill="#CDB46A"/><circle cx="125" cy="200" r="2.4" fill="#CDB46A"/><circle cx="200" cy="210" r="2.4" fill="#CDB46A"/><circle cx="405" cy="220" r="2.4" fill="#CDB46A"/><circle cx="380" cy="285" r="2.4" fill="#CDB46A"/><circle cx="250" cy="300" r="2.4" fill="#CDB46A"/><circle cx="420" cy="260" r="2.4" fill="#CDB46A"/><circle cx="390" cy="310" r="2.4" fill="#CDB46A"/><circle cx="440" cy="320" r="2.4" fill="#CDB46A"/><circle cx="360" cy="300" r="2.4" fill="#CDB46A"/><circle cx="170" cy="240" r="2.4" fill="#CDB46A"/><circle cx="330" cy="120" r="2.4" fill="#CDB46A"/><circle cx="220" cy="170" r="2.4" fill="#CDB46A"/></g>
+<g class="hs" data-id="kern"><ellipse cx="300" cy="225" rx="58" ry="46" fill="#B48AE0" stroke="#1d2b24" stroke-width="3"/>
+<circle cx="318" cy="214" r="13" fill="#7A4FB0"/><circle cx="270" cy="210" r="2.2" fill="#6C46A0"/><circle cx="285" cy="245" r="2.2" fill="#6C46A0"/><circle cx="300" cy="200" r="2.2" fill="#6C46A0"/><circle cx="330" cy="240" r="2.2" fill="#6C46A0"/><circle cx="265" cy="235" r="2.2" fill="#6C46A0"/><circle cx="312" cy="252" r="2.2" fill="#6C46A0"/></g>
+<path d="M120 110C220 50 400 62 482 130C548 190 532 300 462 360C382 422 220 412 140 352C68 300 52 172 120 110Z" fill="none" stroke="#E9799A" stroke-width="5" pointer-events="none"/>
+<path class="hs hit" data-id="membran" d="M120 110C220 50 400 62 482 130C548 190 532 300 462 360C382 422 220 412 140 352C68 300 52 172 120 110Z" fill="none" stroke="transparent" stroke-width="26"/>
+</svg>
+<span class="etikett" data-foto="Foto: Mundschleimhaut, mit Methylenblau gefärbt, ca. 400-fach" data-modell="Modell: eine einzelne Zelle, stark vergrößert"></span>
+</div>
+<div class="steuer">
+<button class="k go" type="button" data-rein="tier">Hineinzoomen</button>
+<button class="k" type="button" data-ganz="tier" hidden>Ganze Zelle</button>
+<button class="k" type="button" data-foto-btn="tier" hidden>Zurück zum Foto</button>
+<button class="k" type="button" data-tipp="tier" hidden>Tipp</button>
+</div>
+<div class="info" id="i-tier" aria-live="polite"><p class="leer">Zoome in die markierte Zelle hinein.</p></div>
+</div><div class="box" data-box="pflanze">
+<h3>Pflanzenzelle <span class="zaehler" id="z-pflanze"></span></h3>
+<div class="sicht" id="v-pflanze">
+<img class="foto" src="../bilder/r1-mikro.jpg" alt="Blättchen eines Laubmooses unter dem Lichtmikroskop" style="object-position:54% 60%;transform-origin:54% 60%">
+<div class="ring" style="left:54%;top:60%"></div><svg viewBox="0 0 600 450" class="zelle" data-zelle="pflanze" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Modell einer Pflanzenzelle">
+<rect width="600" height="450" fill="#EAF3E4"/><path class="hs" data-id="wand" d="M150 55L72 -30" stroke="#C9B48E" stroke-width="18" stroke-linecap="round"/><path d="M150 55L72 -30" stroke="#1d2b24" stroke-width="1" opacity=".3"/><path class="hs" data-id="wand" d="M452 45L526 -45" stroke="#C9B48E" stroke-width="18" stroke-linecap="round"/><path d="M452 45L526 -45" stroke="#1d2b24" stroke-width="1" opacity=".3"/><path class="hs" data-id="wand" d="M548 200L670 188" stroke="#C9B48E" stroke-width="18" stroke-linecap="round"/><path d="M548 200L670 188" stroke="#1d2b24" stroke-width="1" opacity=".3"/><path class="hs" data-id="wand" d="M472 400L556 488" stroke="#C9B48E" stroke-width="18" stroke-linecap="round"/><path d="M472 400L556 488" stroke="#1d2b24" stroke-width="1" opacity=".3"/><path class="hs" data-id="wand" d="M138 405L54 495" stroke="#C9B48E" stroke-width="18" stroke-linecap="round"/><path d="M138 405L54 495" stroke="#1d2b24" stroke-width="1" opacity=".3"/><path class="hs" data-id="wand" d="M55 228L-70 230" stroke="#C9B48E" stroke-width="18" stroke-linecap="round"/><path d="M55 228L-70 230" stroke="#1d2b24" stroke-width="1" opacity=".3"/>
+<path class="hs" data-id="wand" d="M150 55L452 45L548 200L472 400L138 405L55 228Z" fill="#E3CFA6" stroke="#1d2b24" stroke-width="2.5" stroke-linejoin="round"/>
+<g pointer-events="none"><path d="M160 66L442 57L532 202L461 389L149 393L71 228Z" fill="none" stroke="#B89B6A" stroke-width="1" opacity=".7"/><path d="M155 61L447 51L539 201L466 394L144 399L64 228Z" fill="none" stroke="#B89B6A" stroke-width="1" opacity=".7"/></g>
+<path class="hs" data-id="plasma" d="M169 75L434 67L519 203L452 379L158 383L85 228Z" fill="#FFF3C4"/>
+<g pointer-events="none"><circle cx="200" cy="95" r="2.4" fill="#CDB46A"/><circle cx="330" cy="82" r="2.4" fill="#CDB46A"/><circle cx="420" cy="92" r="2.4" fill="#CDB46A"/><circle cx="500" cy="200" r="2.4" fill="#CDB46A"/><circle cx="450" cy="350" r="2.4" fill="#CDB46A"/><circle cx="320" cy="372" r="2.4" fill="#CDB46A"/><circle cx="200" cy="370" r="2.4" fill="#CDB46A"/><circle cx="120" cy="300" r="2.4" fill="#CDB46A"/><circle cx="110" cy="160" r="2.4" fill="#CDB46A"/><circle cx="470" cy="290" r="2.4" fill="#CDB46A"/><circle cx="240" cy="80" r="2.4" fill="#CDB46A"/><circle cx="380" cy="375" r="2.4" fill="#CDB46A"/></g>
+<path class="hs" data-id="vakuole" d="M219 124L400 118L458 211L412 331L212 334L162 228Z" fill="#CFE9F7" stroke="#4E9CCB" stroke-width="3" stroke-linejoin="round"/>
+<g class="hs" data-id="chloro"><g transform="translate(216 95) rotate(-2)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(273 93) rotate(-2)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(331 91) rotate(-2)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(388 89) rotate(-2)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(435 118) rotate(58)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(471 177) rotate(58)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(480 231) rotate(111)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(461 282) rotate(111)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(442 333) rotate(111)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(400 358) rotate(179)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(337 359) rotate(179)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(273 360) rotate(179)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(210 361) rotate(179)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(162 328) rotate(-115)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g><g transform="translate(169 129) rotate(-61)"><ellipse rx="17" ry="10" fill="#4CAF50" stroke="#1E6B3E" stroke-width="2"/><path d="M-10 -3H10M-11 1H11M-8 5H8" stroke="#2E7D32" stroke-width="1.6"/></g></g>
+<g class="hs" data-id="kern"><ellipse cx="128" cy="226" rx="22" ry="34" fill="#B48AE0" stroke="#1d2b24" stroke-width="2.5"/><circle cx="132" cy="220" r="7" fill="#7A4FB0"/></g>
+<path d="M169 75L434 67L519 203L452 379L158 383L85 228Z" fill="none" stroke="#E9799A" stroke-width="4" stroke-linejoin="round" pointer-events="none"/>
+<path class="hs hit" data-id="membran" d="M169 75L434 67L519 203L452 379L158 383L85 228Z" fill="none" stroke="transparent" stroke-width="20" stroke-linejoin="round"/>
+</svg>
+<span class="etikett" data-foto="Foto: Blättchen eines Laubmooses, ca. 400-fach" data-modell="Modell: eine einzelne Zelle, stark vergrößert"></span>
+</div>
+<div class="steuer">
+<button class="k go" type="button" data-rein="pflanze">Hineinzoomen</button>
+<button class="k" type="button" data-ganz="pflanze" hidden>Ganze Zelle</button>
+<button class="k" type="button" data-foto-btn="pflanze" hidden>Zurück zum Foto</button>
+<button class="k" type="button" data-tipp="pflanze" hidden>Tipp</button>
+</div>
+<div class="info" id="i-pflanze" aria-live="polite"><p class="leer">Zoome in die markierte Zelle hinein.</p></div>
+</div></div>
+</section>
+
+<section class="schritt zu" id="s2"><h2><span class="nr">2</span>Was hat wer?</h2>
+<p>Sortiert jeden Bestandteil. Gibt es ihn in beiden Zellen oder nur in der Pflanzenzelle?</p>
+<div class="sort"><div class="karte" data-id="membran"><b>Zellmembran</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div><div class="karte" data-id="plasma"><b>Zellplasma</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div><div class="karte" data-id="kern"><b>Zellkern</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div><div class="karte" data-id="wand"><b>Zellwand</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div><div class="karte" data-id="vakuole"><b>Vakuole</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div><div class="karte" data-id="chloro"><b>Chloroplasten</b><button class="wahl" type="button" data-w="beide">in beiden Zellen</button><button class="wahl" type="button" data-w="pflanze">nur in der Pflanzenzelle</button></div></div>
+<div class="knoepfe"><button class="k go" type="button" id="pruefSort">Prüfen</button></div>
+<p class="meldung" id="mSort" aria-live="polite"></p>
+</section>
+
+<section class="schritt zu" id="s3"><h2><span class="nr">3</span>Denkfrage</h2>
+<p>Ein Baum kann 30 Meter hoch werden und hat keine Knochen. Was hält ihn aufrecht?</p>
+<button class="opt" type="button" data-ok="1">Seine Zellen haben feste Zellwände, und die prall gefüllten Vakuolen drücken von innen dagegen.</button><button class="opt" type="button" data-ok="0">Sein Zellkern ist besonders groß und stützt die Zelle.</button><button class="opt" type="button" data-ok="0">Die Chloroplasten machen das Holz hart.</button>
+<p class="meldung" id="mFrage" aria-live="polite"></p>
+</section>
+
+<section class="schritt zu" id="s4"><h2><span class="nr">4</span>Geschafft!</h2>
+<p>Zeigt eurer Lehrkraft diesen Code:</p>
+<div class="code">ZELLWAND</div>
+<div id="bericht" style="background:#fff;padding:12px 4px 4px">
+<p class="titel">Tierzelle und Pflanzenzelle im Vergleich</p>
+<table><tr><th>Bestandteil</th><th>Aufgabe in der Zelle</th><th>Tier</th><th>Pflanze</th></tr><tr><td><b>Zellmembran</b></td><td>Hauchdünne Hülle direkt um das Zellplasma. Sie grenzt die Zelle nach außen ab und kontrolliert, welche Stoffe hinein- und hinausgelangen.</td><td class="ja">✔</td><td class="ja">✔</td></tr><tr><td><b>Zellplasma</b></td><td>Gelartige, durchsichtige Flüssigkeit, die zum größten Teil aus Wasser besteht. Darin liegen alle Zellbestandteile, und darin laufen viele Stoffwechselvorgänge ab.</td><td class="ja">✔</td><td class="ja">✔</td></tr><tr><td><b>Zellkern</b></td><td>Steuerzentrale der Zelle. Er enthält die Erbinformation, den Bauplan der Zelle, und steuert alle Lebensvorgänge.</td><td class="ja">✔</td><td class="ja">✔</td></tr><tr><td><b>Zellwand</b></td><td>Feste Hülle aus Zellulose außen um die Pflanzenzelle. Sie gibt Schutz, Festigkeit und Form. Tierzellen haben keine Zellwand.</td><td class="ja"></td><td class="ja">✔</td></tr><tr><td><b>Vakuole</b><br><span style=font-size:13px>(auch: Zellsaftraum)</span></td><td>Großer Raum voll Zellsaft. Sie speichert Wasser und gelöste Stoffe. Ist sie prall gefüllt, drückt sie von innen gegen die Zellwand und die Zelle wird fest. Fehlt Wasser, schrumpft sie und die Pflanze welkt.</td><td class="ja"></td><td class="ja">✔</td></tr><tr><td><b>Chloroplasten</b><br><span style=font-size:13px>(auch: Blattgrünkörner)</span></td><td>Grüne Körnchen mit dem Farbstoff Chlorophyll. Hier läuft die Fotosynthese: Mit Licht stellt die Pflanze aus Wasser und Kohlenstoffdioxid Traubenzucker her, dabei entsteht Sauerstoff.</td><td class="ja"></td><td class="ja">✔</td></tr></table>
+<p style="font-size:15px;margin:10px 0 0"><b>Merke:</b> Alle Lebewesen bestehen aus Zellen. Tier- und Pflanzenzellen haben Zellmembran, Zellplasma und Zellkern. Nur Pflanzenzellen haben zusätzlich Zellwand, Vakuole und Chloroplasten.</p>
+</div>
+<div class="knoepfe no-print"><button class="k on-btn" type="button" onclick="inOneNote(document.querySelector('#bericht'),'Zellvergleich')"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="20" height="24" rx="3" fill="#fff"/><path d="M7 22V10h2.4l4.6 7.6V10H16v12h-2.3L9 14.3V22z" fill="#7719aa"/><rect x="20" y="7" width="10" height="18" rx="2" fill="#fff" opacity=".7"/></svg>In OneNote einfügen</button><a class="k go" href="hefteintrag.html" style="text-decoration:none;display:inline-flex;align-items:center">Weiter zum Hefteintrag</a></div>
+</section>
+<div class="knoepfe"><button class="k" type="button" id="neu">Von vorne anfangen</button></div>
+</main>
+<dialog class="on-dlg" id="onDlg" aria-labelledby="onTitel">
+<div class="on-kopf"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="20" height="24" rx="3" fill="#fff"/><path d="M7 22V10h2.4l4.6 7.6V10H16v12h-2.3L9 14.3V22z" fill="#7719aa"/><rect x="20" y="7" width="10" height="18" rx="2" fill="#fff" opacity=".7"/></svg><span id="onTitel">In OneNote einfügen</span></div>
+<div class="on-in">
+<div id="onWarte" class="on-warte"><div class="on-spin"></div>PDF wird erstellt …</div>
+<div id="onFertig" hidden>
+<ol><li>Tippe auf <b>An OneNote senden</b>.</li>
+<li>Wähle im Teilen-Menü <b>OneNote</b>. Siehst du es nicht, wische die App-Reihe nach links und tippe auf <b>Mehr</b>.</li>
+<li>Wähle dein <b>NuT-Heft</b> und den richtigen <b>Abschnitt</b>.</li></ol>
+<div class="on-wichtig"><b>Wichtig:</b> Fragt OneNote, wie die Datei eingefügt werden soll, wähle <b>„Ausdruck einfügen“</b>, nicht „Anlage“. Nur dann siehst du das Blatt direkt auf deiner Seite.</div>
+<div class="on-reihe"><button type="button" class="go" id="onSenden">An OneNote senden</button><button type="button" id="onZu">Schließen</button></div>
+<p style="font-size:13px;color:#56645c;margin:12px 0 0">Klappt das Senden nicht? <button type="button" id="onLaden" style="font-size:13px;font-weight:bold;background:none;border:0;padding:0;color:#5a0f86;text-decoration:underline;cursor:pointer">PDF speichern</button>, dann in OneNote auf <b>Einfügen</b>, <b>Datei</b> und <b>Ausdruck einfügen</b>.</p>
+</div>
+<div id="onFehler" hidden><p style="margin:0 0 12px">Das PDF konnte nicht erstellt werden. Nimm stattdessen <b>Drucken / PDF</b> oben auf der Seite.</p><div class="on-reihe"><button type="button" id="onZu2">Schließen</button></div></div>
+</div></dialog>
+<script>
+const T={"membran": ["Zellmembran", "", "Hauchdünne Hülle direkt um das Zellplasma. Sie grenzt die Zelle nach außen ab und kontrolliert, welche Stoffe hinein- und hinausgelangen.", "Nur eine sehr feine Linie. Bei Pflanzenzellen liegt sie so dicht an der Zellwand, dass man sie kaum sieht.", false], "plasma": ["Zellplasma", "", "Gelartige, durchsichtige Flüssigkeit, die zum größten Teil aus Wasser besteht. Darin liegen alle Zellbestandteile, und darin laufen viele Stoffwechselvorgänge ab.", "Fast farblos, oft mit feinen Körnchen. Bei der Wasserpest sieht man, wie die Chloroplasten im Plasma langsam mitströmen.", false], "kern": ["Zellkern", "", "Steuerzentrale der Zelle. Er enthält die Erbinformation, den Bauplan der Zelle, und steuert alle Lebensvorgänge.", "Ein rundes oder ovales Körperchen. Mit Farbstoff wie Methylenblau wird er dunkel und gut sichtbar.", false], "wand": ["Zellwand", "", "Feste Hülle aus Zellulose außen um die Pflanzenzelle. Sie gibt Schutz, Festigkeit und Form. Tierzellen haben keine Zellwand.", "Deutliche, kräftige Linien zwischen den Zellen. Die Zellen liegen dicht an dicht wie Kästchen.", true], "vakuole": ["Vakuole", "auch: Zellsaftraum", "Großer Raum voll Zellsaft. Sie speichert Wasser und gelöste Stoffe. Ist sie prall gefüllt, drückt sie von innen gegen die Zellwand und die Zelle wird fest. Fehlt Wasser, schrumpft sie und die Pflanze welkt.", "Meist durchsichtig und deshalb schwer zu sehen. Man erkennt sie daran, dass Zellkern und Chloroplasten an den Rand gedrückt sind.", true], "chloro": ["Chloroplasten", "auch: Blattgrünkörner", "Grüne Körnchen mit dem Farbstoff Chlorophyll. Hier läuft die Fotosynthese: Mit Licht stellt die Pflanze aus Wasser und Kohlenstoffdioxid Traubenzucker her, dabei entsteht Sauerstoff.", "Viele kleine grüne Linsen. Zwiebelzellen haben keine, weil die Zwiebel unter der Erde im Dunkeln wächst.", true]},TIER=["membran", "plasma", "kern"],ALLE=["membran", "plasma", "kern", "wand", "vakuole", "chloro"],Z={"tier": {"ganz": [0, 0, 600, 450], "kern": [215, 160, 170, 128], "plasma": [340, 235, 170, 128], "membran": [410, 110, 180, 135]}, "pflanze": {"ganz": [0, 0, 600, 450], "wand": [110, 20, 190, 143], "membran": [250, 325, 180, 135], "plasma": [395, 245, 150, 113], "vakuole": [150, 95, 320, 240], "chloro": [380, 90, 170, 128], "kern": [70, 165, 150, 113]}},KEY='zelle-zoom-v1';
+let st={tier:[],pflanze:[],sort:false,frage:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vb={};
+function zoomAuf(z,ziel){
+  const svg=$('#v-'+z+' svg'),von=vb[z]||Z[z].ganz.slice(),t0=performance.now(),dauer=ruhig?0:750;
+  const schritt=now=>{const p=dauer?Math.min(1,(now-t0)/dauer):1,e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+    const v=von.map((a,i)=>a+(ziel[i]-a)*e);svg.setAttribute('viewBox',v.join(' '));if(p<1)requestAnimationFrame(schritt);else vb[z]=ziel.slice();};
+  requestAnimationFrame(schritt);
+}
+function etikett(z,drin){const e=$('#v-'+z+' .etikett');e.textContent=drin?e.dataset.modell:e.dataset.foto;}
+function info(z,id){
+  const t=T[id],el=$('#i-'+z);
+  el.innerHTML='<b class="name"></b><em></em><div class="feld auf"><small>Aufgabe in der Zelle</small><span></span></div><div class="feld mik"><small>Unter dem Lichtmikroskop</small><span></span></div>';
+  el.querySelector('.name').textContent=t[0];el.querySelector('em').textContent=t[1];
+  const sp=el.querySelectorAll('.feld span');sp[0].textContent=t[2];sp[1].textContent=t[3];
+}
+function rein(z){
+  $('#v-'+z).classList.add('drin');etikett(z,true);
+  $('[data-rein="'+z+'"]').hidden=true;$('[data-foto-btn="'+z+'"]').hidden=false;$('[data-ganz="'+z+'"]').hidden=false;$('[data-tipp="'+z+'"]').hidden=false;
+  const el=$('#i-'+z);el.innerHTML='<p class="leer">Tippe auf einen Teil der Zelle. Er wird herangezoomt.</p>';
+}
+function raus(z){
+  $('#v-'+z).classList.remove('drin');etikett(z,false);zoomAuf(z,Z[z].ganz);
+  $$('[data-box="'+z+'"] .hs.aktiv').forEach(h=>h.classList.remove('aktiv'));
+  $('[data-rein="'+z+'"]').hidden=false;['ganz','foto-btn','tipp'].forEach(n=>$('[data-'+n+'="'+z+'"]').hidden=true);
+  $('#i-'+z).innerHTML='<p class="leer">Zoome in die markierte Zelle hinein.</p>';
+}
+function stand(){
+  ['tier','pflanze'].forEach(z=>{
+    const soll=z==='tier'?TIER.length:ALLE.length,ist=st[z].length,e=$('#z-'+z);
+    e.textContent='Erforscht: '+ist+' von '+soll;e.classList.toggle('voll',ist>=soll);
+    $$('[data-box="'+z+'"] .hs').forEach(h=>h.classList.toggle('gefunden',st[z].includes(h.dataset.id)));
+  });
+  $('#s2').classList.toggle('zu',!(st.tier.length>=TIER.length&&st.pflanze.length>=ALLE.length));
+  $('#s3').classList.toggle('zu',!st.sort);
+  $('#s4').classList.toggle('zu',!st.frage);
+  if(st.sort){$$('.karte').forEach(k=>{const r=T[k.dataset.id][4]?'pflanze':'beide';k.querySelectorAll('.wahl').forEach(w=>w.classList.toggle('an',w.dataset.w===r));k.classList.add('ok');});$('#mSort').textContent='Alles richtig sortiert!';$('#mSort').className='meldung ok';}
+  if(st.frage){$$('.opt').forEach(o=>{if(o.dataset.ok==='1')o.classList.add('ok')});$('#mFrage').textContent="Richtig! Zellwand und Vakuole geben der Pflanze Halt. Deshalb welkt sie auch, wenn sie zu wenig Wasser bekommt.";$('#mFrage').className='meldung ok';}
+}
+$$('[data-rein]').forEach(b=>b.onclick=()=>rein(b.dataset.rein));
+$$('[data-foto-btn]').forEach(b=>b.onclick=()=>raus(b.dataset.fotoBtn));
+$$('[data-ganz]').forEach(b=>b.onclick=()=>{const z=b.dataset.ganz;zoomAuf(z,Z[z].ganz);$$('[data-box="'+z+'"] .hs.aktiv').forEach(h=>h.classList.remove('aktiv'));});
+$$('.sicht').forEach(v=>v.addEventListener('click',e=>{if(!v.classList.contains('drin')&&!e.target.closest('.hs'))rein(v.id.slice(2));}));
+$$('[data-box]').forEach(bx=>{
+  const z=bx.dataset.box;
+  bx.querySelectorAll('.hs').forEach(h=>h.addEventListener('click',e=>{
+    e.stopPropagation();if(!$('#v-'+z).classList.contains('drin'))return;
+    bx.querySelectorAll('.hs.aktiv').forEach(x=>x.classList.remove('aktiv'));
+    bx.querySelectorAll('.hs[data-id="'+h.dataset.id+'"]').forEach(x=>x.classList.add('aktiv'));
+    const id=h.dataset.id;if(!st[z].includes(id)){st[z].push(id);save();}
+    zoomAuf(z,Z[z][id]);info(z,id);stand();
+  }));
+});
+$$('[data-tipp]').forEach(b=>b.onclick=()=>{
+  const z=b.dataset.tipp,soll=z==='tier'?TIER:ALLE,offen=soll.filter(id=>!st[z].includes(id));
+  if(!offen.length){b.textContent='Alles erforscht!';return;}
+  zoomAuf(z,Z[z].ganz);
+  $$('[data-box="'+z+'"] .hs[data-id="'+offen[0]+'"]').forEach(h=>{h.classList.remove('tipp');void h.getBoundingClientRect();h.classList.add('tipp');});
+});
+$$('.karte .wahl').forEach(w=>w.onclick=()=>{const k=w.closest('.karte');k.classList.remove('ok','falsch');k.querySelectorAll('.wahl').forEach(x=>x.classList.toggle('an',x===w));});
+$('#pruefSort').onclick=()=>{
+  let ok=0,offen=0;
+  $$('.karte').forEach(k=>{const an=k.querySelector('.wahl.an');k.classList.remove('ok','falsch');if(!an){offen++;return;}
+    const r=T[k.dataset.id][4]?'pflanze':'beide';if(an.dataset.w===r){ok++;k.classList.add('ok')}else k.classList.add('falsch');});
+  const m=$('#mSort');
+  if(offen){m.textContent='Noch '+offen+' Karte(n) ohne Antwort.';m.className='meldung nein';return;}
+  if(ok===ALLE.length){st.sort=true;save();stand();}
+  else{m.textContent=ok+' von '+ALLE.length+' richtig. Schaut euch die roten Karten in den Zellen nochmal an.';m.className='meldung nein';}
+};
+$$('.opt').forEach(o=>o.onclick=()=>{
+  $$('.opt').forEach(x=>x.classList.remove('ok','nein'));
+  if(o.dataset.ok==='1'){o.classList.add('ok');st.frage=true;save();stand();}
+  else{o.classList.add('nein');$('#mFrage').textContent='Nicht ganz. Welche Teile hat nur die Pflanzenzelle?';$('#mFrage').className='meldung nein';}
+});
+$('#neu').onclick=()=>{if(!confirm('Wirklich von vorne anfangen?'))return;st={tier:[],pflanze:[],sort:false,frage:false};save();
+  ['tier','pflanze'].forEach(raus);
+  $$('.karte').forEach(k=>{k.classList.remove('ok','falsch');k.querySelectorAll('.wahl').forEach(w=>w.classList.remove('an'))});
+  $$('.opt').forEach(x=>x.classList.remove('ok','nein'));$('#mSort').textContent='';$('#mFrage').textContent='';stand();scrollTo(0,0);};
+['tier','pflanze'].forEach(z=>etikett(z,false));
+stand();
+</script>
+</body></html>
